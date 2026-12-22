@@ -1,4 +1,4 @@
-mod chapters;
+pub mod chapters;
 mod home;
 mod logo;
 mod status_bar;
@@ -18,7 +18,10 @@ pub fn draw(frame: &mut Frame, app: &App) {
 
     match app.screen {
         Screen::Home => home::draw(frame, chunks[0]),
-        Screen::Chapters => chapters::draw(frame, chunks[0]),
+        Screen::Chapters => chapters::draw(frame, chunks[0], app.selected_chapter),
+        Screen::Chapter(index) => {
+            chapters::draw_detail(frame, chunks[0], index, app.chapter_scroll)
+        }
     }
     status_bar::draw(frame, chunks[1], &app.state);
 }

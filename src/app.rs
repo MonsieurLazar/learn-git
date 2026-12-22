@@ -3,25 +3,21 @@ use std::time::{Duration, Instant};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use crate::ui::chapters::CHAPTER_COUNT;
 use crate::update::{self, CheckResult, UpdateEvent, UpdateState};
 
 const CHECK_INTERVAL: Duration = Duration::from_secs(30);
-
-/// Keep in sync with the chapter list in `src/ui/chapters.rs`.
-const CHAPTER_COUNT: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
     Home,
     Chapters,
-    /// A chapter detail page. The value is the index into the chapter list.
     Chapter(usize),
 }
+
 pub struct App {
     pub screen: Screen,
-    /// Index of the highlighted chapter on the Chapters screen.
     pub selected_chapter: usize,
-    /// Vertical scroll offset of the open chapter detail page.
     pub chapter_scroll: u16,
     pub state: UpdateState,
     pub should_quit: bool,
