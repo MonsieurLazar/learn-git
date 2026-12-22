@@ -37,6 +37,14 @@ pub fn muted_text() -> Style {
     Style::default().fg(MUTED)
 }
 
+pub fn text() -> Style {
+    Style::default().fg(TEXT)
+}
+
+pub fn selected_row() -> Style {
+    Style::default().bg(PANEL_ALT).fg(TEXT)
+}
+
 pub fn accent_text() -> Style {
     Style::default().fg(ACCENT).add_modifier(Modifier::BOLD)
 }

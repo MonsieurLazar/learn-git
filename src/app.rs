@@ -3,11 +3,22 @@ use std::time::{Duration, Instant};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use crate::ui::chapters::CHAPTER_COUNT;
 use crate::update::{self, CheckResult, UpdateEvent, UpdateState};
 
 const CHECK_INTERVAL: Duration = Duration::from_secs(30);
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Screen {
+    Home,
+    Chapters,
+    Chapter(usize),
+}
+
 pub struct App {
+    pub screen: Screen,
+    pub selected_chapter: usize,
+    pub chapter_scroll: u16,
     pub state: UpdateState,
     pub should_quit: bool,
     pub restart: bool,
@@ -19,6 +30,9 @@ pub struct App {
 impl App {
     pub fn new() -> Self {
         let mut app = Self {
+            screen: Screen::Home,
+            selected_chapter: 0,
+            chapter_scroll: 0,
             state: UpdateState::Idle,
             should_quit: false,
             restart: false,
@@ -40,8 +54,39 @@ impl App {
             return;
         }
 
-        if matches!(key.code, KeyCode::Char('q') | KeyCode::Esc) {
-            self.should_quit = true;
+        match self.screen {
+            Screen::Home => match key.code {
+                KeyCode::Enter => self.screen = Screen::Chapters,
+                KeyCode::Char('q') | KeyCode::Esc => self.should_quit = true,
+                _ => {}
+            },
+            Screen::Chapters => match key.code {
+                KeyCode::Up => {
+                    self.selected_chapter = self.selected_chapter.saturating_sub(1);
+                }
+                KeyCode::Down => {
+                    self.selected_chapter =
+                        (self.selected_chapter + 1).min(CHAPTER_COUNT.saturating_sub(1));
+                }
+                KeyCode::Enter => {
+                    self.chapter_scroll = 0;
+                    self.screen = Screen::Chapter(self.selected_chapter);
+                }
+                KeyCode::Esc | KeyCode::Backspace => self.screen = Screen::Home,
+                KeyCode::Char('q') => self.should_quit = true,
+                _ => {}
+            },
+            Screen::Chapter(_) => match key.code {
+                KeyCode::Up => {
+                    self.chapter_scroll = self.chapter_scroll.saturating_sub(1);
+                }
+                KeyCode::Down => {
+                    self.chapter_scroll = self.chapter_scroll.saturating_add(1);
+                }
+                KeyCode::Esc | KeyCode::Backspace => self.screen = Screen::Chapters,
+                KeyCode::Char('q') => self.should_quit = true,
+                _ => {}
+            },
         }
     }
 
